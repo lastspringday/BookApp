@@ -1,6 +1,5 @@
 package com.training.bookapp.book.domain
 
-import org.jetbrains.compose.resources.DrawableResource
 
 data class Book(
     val id: String,

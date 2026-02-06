@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.training.bookapp.book.domain.Book
+import com.training.bookapp.book.presentation.book_list.components.BookListItem
 import com.training.bookapp.book.presentation.book_list.components.BookSearchBar
 import com.training.bookapp.design_system.BookAppTheme
 import com.training.bookapp.design_system.DarkBlue
@@ -66,6 +67,23 @@ fun BookListScreen(
                 .widthIn(max = 400.dp)
                 .fillMaxWidth()
                 .padding(16.dp)
+        )
+        BookListItem(
+            book = Book(
+                title = "Harry Potter",
+                authors = listOf("J.K. Rowling"),
+                imageUrl = "https://edit.org/images/cat/book-covers-big-2019101610.jpg",
+                languages = listOf("English"),
+                description = "Harry Potter is a series of seven fantasy novels written by British author J. K. Rowling.",
+                firstPublishedYear = "1997",
+                averageRaiting = 4.5,
+                ratingsCount = 1000,
+                numPages = 300,
+                numEditions = 10,
+                id = "1"
+            ),
+            onClick = {},
+            modifier = Modifier
         )
     }
 

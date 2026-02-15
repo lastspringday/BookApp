@@ -6,15 +6,23 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import coil3.compose.AsyncImagePainter
@@ -25,17 +33,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.key.Key.Companion.R
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bookapp.composeapp.generated.resources.Res
 import bookapp.composeapp.generated.resources.book_error
+import coil3.compose.AsyncImagePainter.State.Empty.painter
 import coil3.compose.rememberAsyncImagePainter
+import coil3.decode.BlackholeDecoder
+import coil3.request.ImageRequest
 import com.training.bookapp.book.domain.Book
 import com.training.bookapp.core.presentation.PulseAnimation
 import com.training.bookapp.design_system.LightBlue
+import com.training.bookapp.design_system.SandYellow
 import org.jetbrains.compose.resources.painterResource
+import kotlin.math.round
 
 @Composable
 fun BookListItem(
@@ -65,11 +80,14 @@ fun BookListItem(
                 var imageLoadResult by remember {
                     mutableStateOf<Result<Painter>?>(null)
                 }
+
                 val painter = rememberAsyncImagePainter(
                     model = book.imageUrl,
                     onSuccess = {
+                        println("Ira ${it.painter.intrinsicSize.height}")
                         imageLoadResult =
                             if (it.painter.intrinsicSize.width > 1 && it.painter.intrinsicSize.height > 1) {
+                                println("Ira width ${it.painter.intrinsicSize.width}")
                                 Result.success(it.painter)
                             } else {
                                 Result.failure(Exception("Invalid image size"))
@@ -78,7 +96,7 @@ fun BookListItem(
                     onError = {
                         it.result.throwable.printStackTrace()
                         imageLoadResult = Result.failure(it.result.throwable)
-                    }
+                    },
                 )
                 
                 val painterState by painter.state.collectAsStateWithLifecycle()
@@ -96,7 +114,7 @@ fun BookListItem(
                        modifier = Modifier.size(60.dp)
                     )
                     else -> {
-                        println(book.title + " " + book.imageUrl)
+                        println(book.title + " " + book.imageUrl + " " + result.isSuccess)
                         Image(
                             painter = if (result.isSuccess) painter else {
                                 painterResource(Res.drawable.book_error)
@@ -122,6 +140,43 @@ fun BookListItem(
                     }
                 }
             }
+            Column(modifier = Modifier.weight(1f).fillMaxHeight(),
+                verticalArrangement = Arrangement.Center) {
+                Text(
+                    text = book.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = Ellipsis
+                )
+                if (book.authors.isNotEmpty()) {
+                    Text(text =
+                        book.authors.joinToString(", "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = Ellipsis)
+                }
+                book.averageRating?.let { rating ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${round(rating * 10) / 10.0}",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = SandYellow
+                        )
+                    }
+                }
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(36.dp)
+            )
         }
     }
 }
@@ -137,7 +192,7 @@ fun BookListItemPreview() {
             languages = listOf("English"),
             description = "Harry Potter is a series of seven fantasy novels written by British author J. K. Rowling.",
             firstPublishedYear = "1997",
-            averageRaiting = 4.5,
+            averageRating = 4.5,
             ratingsCount = 1000,
             numPages = 300,
             numEditions = 10,

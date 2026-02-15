@@ -9,7 +9,7 @@ data class Book(
     val languages: List<String>,
     val description: String?,
     val firstPublishedYear: String?,
-    val averageRaiting: Double?,
+    val averageRating: Double?,
     val ratingsCount: Int?,
     val numPages: Int?,
     val numEditions: Int?

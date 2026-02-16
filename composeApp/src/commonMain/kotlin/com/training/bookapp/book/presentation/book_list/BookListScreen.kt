@@ -40,11 +40,10 @@ import com.training.bookapp.design_system.BookAppTheme
 import com.training.bookapp.design_system.DesertWhite
 import com.training.bookapp.design_system.SandYellow
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun BookListScreenRoot(
-    viewModel: BookListViewModel = koinViewModel(),
+    viewModel: BookListViewModel,
     onBookClick: (Book) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

@@ -14,4 +14,10 @@ class DefaultBookRepository(private val remoteDataSource: RemoteBookDataSource):
             dto.results.map { it.toBook() }
         }
     }
+    
+    override suspend fun getBookDetails(id: String): Result<String, DataError.Remote> {
+        return remoteDataSource.getBookDetails(id).map { dto ->
+            dto.description ?: ""
+        }
+    }
 }

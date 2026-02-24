@@ -1,23 +1,30 @@
 package com.training.bookapp.book.presentation.book_details
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
+import com.training.bookapp.app.Route
+import com.training.bookapp.book.domain.BookRepository
+import com.training.bookapp.core.domain.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class BookDetailsViewModel : ViewModel() {
+class BookDetailsViewModel(
+    private val bookRepository: BookRepository,
+    private val savedStateHandle: SavedStateHandle
+) : ViewModel() {
     
-    private var hasLoadedInitialData = false
+    private val bookId = savedStateHandle.toRoute<Route.BookDetail>().id
     
     private val _state = MutableStateFlow(BookDetailsState())
     val state = _state
         .onStart {
-            if (!hasLoadedInitialData) {
-                /** Load initial data here **/
-                hasLoadedInitialData = true
-            }
+            fetchBookDescription()
         }
         .stateIn(
             scope = viewModelScope,
@@ -32,6 +39,20 @@ class BookDetailsViewModel : ViewModel() {
             is BookDetailsAction.OnSelectedBookChange -> {
                 _state.value = _state.value.copy(book = action.book)
             }
+        }
+    }
+    
+    private fun fetchBookDescription() {
+        viewModelScope.launch {
+            bookRepository.getBookDetails(bookId)
+                .onSuccess { description ->
+                    _state.update { it.copy(
+                        book = it.book?.copy(
+                            description = description
+                        ),
+                        isLoading = false
+                    ) }
+                }
         }
     }
     

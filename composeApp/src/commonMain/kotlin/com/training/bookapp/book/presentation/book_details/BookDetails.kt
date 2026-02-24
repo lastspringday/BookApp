@@ -5,17 +5,21 @@ import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,12 +39,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import bookapp.composeapp.generated.resources.Res
+import bookapp.composeapp.generated.resources.description_unavailable
 import bookapp.composeapp.generated.resources.go_back
+import bookapp.composeapp.generated.resources.languages
 import bookapp.composeapp.generated.resources.pages
 import bookapp.composeapp.generated.resources.rating
+import bookapp.composeapp.generated.resources.synopsis
 import com.training.bookapp.book.domain.Book
 import com.training.bookapp.book.presentation.book_details.components.BlurredImageBackground
 import com.training.bookapp.book.presentation.book_details.components.BookChip
+import com.training.bookapp.book.presentation.book_details.components.ChipSize
 import com.training.bookapp.book.presentation.book_details.components.TitledContent
 import com.training.bookapp.design_system.BookAppTheme
 import com.training.bookapp.design_system.SandYellow
@@ -56,15 +64,15 @@ fun BookDetailsRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     BookDetailsScreen(
-                state = state,
-                onAction = { action ->
-                    when (action) {
-                        is BookDetailsAction.OnBackClick -> onBackClick()
-                        else -> Unit
-                    }
-                    viewModel.onAction(action = action)
-                }
-            )
+        state = state,
+        onAction = { action ->
+            when (action) {
+                is BookDetailsAction.OnBackClick -> onBackClick()
+                else -> Unit
+            }
+            viewModel.onAction(action = action)
+        }
+    )
 }
 
 @Composable
@@ -130,6 +138,61 @@ fun BookDetailsScreen(
                             }
                         }
                     }
+                    
+                    if (state.book.languages.isNotEmpty()) {
+                        TitledContent(
+                            title = stringResource(Res.string.languages),
+                            modifier = Modifier
+                                .padding(vertical = 8.dp)
+                        ) {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.Center,
+                                modifier = Modifier.wrapContentSize(Alignment.Center)
+                            ) {
+                                state.book.languages.forEach { language ->
+                                    BookChip(
+                                        size = ChipSize.SMALL,
+                                        modifier = Modifier.padding(2.dp)
+                                    ) {
+                                        Text(
+                                            text = language.uppercase(),
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    Text(
+                        text = stringResource(Res.string.synopsis),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier
+                            .align(Alignment.Start)
+                            .fillMaxWidth()
+                            .padding(
+                                top = 24.dp,
+                                bottom = 8.dp
+                            )
+                    )
+                    if (state.isLoading) {
+                        CircularProgressIndicator()
+                    } else {
+                        Text(
+                            text = if (state.book.description.isNullOrBlank()) {
+                                stringResource(Res.string.description_unavailable)
+                            } else {
+                                state.book.description
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Justify,
+                            color = if (state.book.description.isNullOrBlank()) {
+                                Color.Black.copy(alpha = 0.4f)
+                            } else Color.Black,
+                            modifier = Modifier
+                                .padding(vertical = 8.dp)
+                        )
+                    }
                 }
             }
         }
@@ -151,7 +214,7 @@ fun BookDetailsScreen(
         }
         
     }
-
+    
 }
 
 @Preview

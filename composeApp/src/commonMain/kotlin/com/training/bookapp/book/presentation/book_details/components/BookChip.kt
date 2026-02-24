@@ -45,7 +45,8 @@ fun BookChip(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+            horizontalArrangement = Arrangement.spacedBy(
+                space = 4.dp),
         ) {
             chipContent()
         }

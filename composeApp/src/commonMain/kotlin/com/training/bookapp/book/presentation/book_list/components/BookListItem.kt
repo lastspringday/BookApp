@@ -114,7 +114,6 @@ fun BookListItem(
                        modifier = Modifier.size(60.dp)
                     )
                     else -> {
-                        println(book.title + " " + book.imageUrl + " " + result.isSuccess)
                         Image(
                             painter = if (result.isSuccess) painter else {
                                 painterResource(Res.drawable.book_error)

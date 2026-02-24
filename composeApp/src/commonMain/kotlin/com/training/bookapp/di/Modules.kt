@@ -4,6 +4,8 @@ import com.training.bookapp.book.data.network.KtorRemoteBookDataSource
 import com.training.bookapp.book.data.network.RemoteBookDataSource
 import com.training.bookapp.book.data.repo.DefaultBookRepository
 import com.training.bookapp.book.domain.BookRepository
+import com.training.bookapp.book.presentation.SelectedViewModel
+import com.training.bookapp.book.presentation.book_details.BookDetailsViewModel
 import com.training.bookapp.book.presentation.book_list.BookListViewModel
 import com.training.bookapp.core.data.HttpClientFactory
 import org.koin.core.module.Module
@@ -19,4 +21,6 @@ val sharedModule = module {
     singleOf(::KtorRemoteBookDataSource).bind<RemoteBookDataSource>()
     singleOf(::DefaultBookRepository).bind<BookRepository>()
     viewModelOf(::BookListViewModel)
+    viewModelOf(::SelectedViewModel)
+    viewModelOf(::BookDetailsViewModel)
 }

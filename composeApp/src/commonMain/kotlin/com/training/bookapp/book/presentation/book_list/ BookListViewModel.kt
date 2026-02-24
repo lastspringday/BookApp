@@ -43,7 +43,7 @@ class BookListViewModel(
     
     fun onAction(action: BookListAction) {
         when (action) {
-            is BookListAction.OnBookClick -> TODO()
+            is BookListAction.OnBookClick -> {}
             is BookListAction.OnSearchQueryChange -> onSearchQueryChange(action.query)
             is BookListAction.OnTabSelected -> onTabSelected(action.index)
         }
@@ -111,5 +111,4 @@ class BookListViewModel(
                 }
             }
     }
-    
 }

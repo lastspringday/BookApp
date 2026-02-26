@@ -1,5 +1,6 @@
 package com.training.bookapp.di
 
+import com.training.bookapp.book.data.database.DatabaseFactory
 import com.training.bookapp.book.data.network.KtorRemoteBookDataSource
 import com.training.bookapp.book.data.network.RemoteBookDataSource
 import com.training.bookapp.book.data.repo.DefaultBookRepository
@@ -20,6 +21,7 @@ val sharedModule = module {
     single { HttpClientFactory.create(get()) }
     singleOf(::KtorRemoteBookDataSource).bind<RemoteBookDataSource>()
     singleOf(::DefaultBookRepository).bind<BookRepository>()
+    
     viewModelOf(::BookListViewModel)
     viewModelOf(::SelectedViewModel)
     viewModelOf(::BookDetailsViewModel)

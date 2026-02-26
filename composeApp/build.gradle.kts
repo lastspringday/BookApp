@@ -52,6 +52,8 @@ kotlin {
             implementation(libs.bundles.coil)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.jetbrains.compose.navigation)
+            implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.room.compiler)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

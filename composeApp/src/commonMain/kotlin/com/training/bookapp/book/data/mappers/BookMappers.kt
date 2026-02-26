@@ -1,5 +1,6 @@
 package com.training.bookapp.book.data.mappers
 
+import com.training.bookapp.book.data.database.BookEntity
 import com.training.bookapp.book.data.dto.SearchBookDto
 import com.training.bookapp.book.domain.Book
 
@@ -20,5 +21,21 @@ fun SearchBookDto.toBook(): Book {
         ratingsCount = ratingsCount,
         numPages = numPagesMedian,
         numEditions = numEditions ?: 0
+    )
+}
+
+fun Book.toBookEntity(): BookEntity {
+    return BookEntity(
+        id = id,
+        title = title,
+        description = description,
+        imageUrl = imageUrl,
+        languages = languages,
+        authors = authors,
+        firstPublishYear = firstPublishedYear,
+        ratingsAverage = averageRating,
+        ratingsCount = ratingsCount,
+        numPagesMedian = numPages,
+        numEditions = numEditions
     )
 }

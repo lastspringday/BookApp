@@ -22,6 +22,7 @@ kotlinSerialization = "1.10.0"
 navigationCompose = "2.9.0"
 room = "2.8.4"
 ksp = "2.3.6"
+sqlite = "2.5.0-alpha13"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -71,7 +72,7 @@ jetbrains-compose-navigation = { group = "org.jetbrains.androidx.navigation", na
 
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version = "2.5.0-alpha13" }
+sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite"}
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

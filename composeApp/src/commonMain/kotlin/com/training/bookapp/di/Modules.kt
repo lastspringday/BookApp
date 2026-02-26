@@ -1,5 +1,6 @@
 package com.training.bookapp.di
 
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.training.bookapp.book.data.database.DatabaseFactory
 import com.training.bookapp.book.data.network.KtorRemoteBookDataSource
 import com.training.bookapp.book.data.network.RemoteBookDataSource
@@ -21,7 +22,11 @@ val sharedModule = module {
     single { HttpClientFactory.create(get()) }
     singleOf(::KtorRemoteBookDataSource).bind<RemoteBookDataSource>()
     singleOf(::DefaultBookRepository).bind<BookRepository>()
-    
+    single {
+        get<DatabaseFactory>().create()
+            .setDriver(BundledSQLiteDriver())
+            .build()
+    }
     viewModelOf(::BookListViewModel)
     viewModelOf(::SelectedViewModel)
     viewModelOf(::BookDetailsViewModel)

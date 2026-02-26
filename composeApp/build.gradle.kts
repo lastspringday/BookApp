@@ -1,4 +1,6 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
+
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -7,6 +9,8 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.jetbrains.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.androidx.room)
 }
 
 kotlin {
@@ -24,6 +28,9 @@ kotlin {
             baseName = "ComposeApp"
             isStatic = true
         }
+    }
+    room {
+        schemaDirectory("$projectDir/schemas")
     }
     
     sourceSets {
@@ -53,7 +60,8 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.jetbrains.compose.navigation)
             implementation(libs.androidx.room.runtime)
-            implementation(libs.androidx.room.compiler)
+            implementation(libs.sqlite.bundled)
+            
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -93,5 +101,6 @@ android {
 
 dependencies {
     debugImplementation(libs.compose.uiTooling)
+    
 }
 

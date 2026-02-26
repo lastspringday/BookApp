@@ -101,6 +101,6 @@ android {
 
 dependencies {
     debugImplementation(libs.compose.uiTooling)
-    
+    ksp(libs.androidx.room.compiler)
 }
 

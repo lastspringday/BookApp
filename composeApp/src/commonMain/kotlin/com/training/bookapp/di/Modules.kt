@@ -1,6 +1,7 @@
 package com.training.bookapp.di
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.training.bookapp.book.data.database.BookDatabase
 import com.training.bookapp.book.data.database.DatabaseFactory
 import com.training.bookapp.book.data.network.KtorRemoteBookDataSource
 import com.training.bookapp.book.data.network.RemoteBookDataSource
@@ -27,6 +28,8 @@ val sharedModule = module {
             .setDriver(BundledSQLiteDriver())
             .build()
     }
+    single {
+        get<BookDatabase>().dao }
     viewModelOf(::BookListViewModel)
     viewModelOf(::SelectedViewModel)
     viewModelOf(::BookDetailsViewModel)

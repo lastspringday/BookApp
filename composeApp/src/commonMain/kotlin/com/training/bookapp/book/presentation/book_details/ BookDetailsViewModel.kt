@@ -25,6 +25,7 @@ class BookDetailsViewModel(
     val state = _state
         .onStart {
             fetchBookDescription()
+            observeIsFavorite()
         }
         .stateIn(
             scope = viewModelScope,
@@ -32,10 +33,28 @@ class BookDetailsViewModel(
             initialValue = BookDetailsState()
         )
     
+    fun observeIsFavorite() {
+        viewModelScope.launch {
+            bookRepository.isBookFavorite(bookId).collect { isFavorite ->
+                _state.update { it.copy(isFavorite = isFavorite) }
+            }
+        }
+    }
+    
     fun onAction(action: BookDetailsAction) {
         when (action) {
             is BookDetailsAction.OnBackClick -> Unit
-            is BookDetailsAction.OnFavoriteClick -> Unit
+            is BookDetailsAction.OnFavoriteClick -> {
+                viewModelScope.launch {
+                   if (_state.value.isFavorite) {
+                       bookRepository.unmarkAsFavorite(bookId)
+                   } else {
+                       state.value.book?.let { book ->
+                           bookRepository.markAsFavorite(book)
+                       }
+                   }
+                }
+            }
             is BookDetailsAction.OnSelectedBookChange -> {
                 _state.value = _state.value.copy(book = action.book)
             }

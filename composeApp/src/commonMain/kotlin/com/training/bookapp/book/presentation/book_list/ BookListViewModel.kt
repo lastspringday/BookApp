@@ -26,7 +26,7 @@ class BookListViewModel(
 ) : ViewModel() {
     var cachedBooks: List<Book> = emptyList()
     var searchJob: Job? = null
-    
+    private var observeFavoriteJob: Job? = null
     
     private val _state = MutableStateFlow(BookListState())
     val state = _state
@@ -34,12 +34,27 @@ class BookListViewModel(
             if (cachedBooks.isEmpty()) {
                 observeSearchQuery()
             }
+            observeFavoriteBooks()
         }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
             initialValue = BookListState()
         )
+    
+    private fun observeFavoriteBooks() {
+        observeFavoriteJob?.cancel()
+        observeFavoriteJob = bookRepository
+            .getFavoriteBooks()
+            .onEach { favoriteBooks ->
+                _state.update {
+                    it.copy(
+                        favouritesList = favoriteBooks
+                    )
+                }
+            }
+            .launchIn(viewModelScope)
+    }
     
     fun onAction(action: BookListAction) {
         when (action) {

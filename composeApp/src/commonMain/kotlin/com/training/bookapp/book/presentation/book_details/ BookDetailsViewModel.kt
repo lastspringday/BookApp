@@ -9,6 +9,8 @@ import com.training.bookapp.book.domain.BookRepository
 import com.training.bookapp.core.domain.onSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -16,7 +18,7 @@ import kotlinx.coroutines.launch
 
 class BookDetailsViewModel(
     private val bookRepository: BookRepository,
-    private val savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     
     private val bookId = savedStateHandle.toRoute<Route.BookDetail>().id
@@ -34,11 +36,11 @@ class BookDetailsViewModel(
         )
     
     fun observeIsFavorite() {
-        viewModelScope.launch {
-            bookRepository.isBookFavorite(bookId).collect { isFavorite ->
+        bookRepository.isBookFavorite(bookId)
+            .onEach { isFavorite ->
                 _state.update { it.copy(isFavorite = isFavorite) }
             }
-        }
+            .launchIn(viewModelScope)
     }
     
     fun onAction(action: BookDetailsAction) {
